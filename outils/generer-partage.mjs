@@ -141,7 +141,7 @@ await writeFile(join(SORTIE, 'a', 'signature.json'), signature);
 // ---------- 5. Référencement : robots.txt et plan du site ----------
 // Seules les pages publiques utiles sont proposées aux moteurs de recherche ;
 // les pages réservées aux membres portent « noindex » dans leur en-tête.
-const PAGES_PUBLIQUES = [['', '1.0', 'daily'], ['equipes.html', '0.8', 'weekly'], ['tournois.html', '0.6', 'weekly'],
+const PAGES_PUBLIQUES = [['', '1.0', 'daily'], ['club.html', '0.9', 'monthly'], ['club.html', '0.9', 'monthly'], ['equipes.html', '0.8', 'weekly'], ['tournois.html', '0.6', 'weekly'],
   ['contact.html', '0.7', 'monthly'], ['mentions-legales.html', '0.2', 'yearly']];
 const jour = (d) => String(d || new Date().toISOString()).slice(0, 10);
 const plan = [

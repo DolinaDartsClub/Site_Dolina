@@ -129,6 +129,7 @@ pour les non-admins tant que l'admin ne l'a pas ouverte.
 | `tournois.html` | Mes tournois, rejoindre avec un code, derniers tournois du club | membres |
 | `tournoi-creer.html` | Créer / modifier un tournoi | membres |
 | `tournoi.html` | Page d'un tournoi ou de la ligue : participants, poules, arbre(s), matchs, stats, gestion | participants, organisateur, spectateurs si public |
+| `club.html` | Présentation du club et questions fréquentes (référencement) | tous |
 | `contact.html` | Nous contacter (adhésion, renseignement…) | tous |
 | `admin.html` | Espace d'administration (menu des rubriques en haut à droite) | admins |
 | `mentions-legales.html` | Mentions légales et confidentialité | tous |
@@ -568,6 +569,10 @@ de Supabase ne sauvegarde pas). Les images ne sont pas dans le fichier (seulemen
 - `robots.txt` et `sitemap.xml` sont générés à chaque publication par `outils/generer-partage.mjs`
   (articles publiés compris).
 - Accueil : titre et `<h1>` avec la ville, fiche `SportsClub` (schema.org : adresse, horaires, réseaux).
+- **Page « Le club »** (`club.html`, texte fixe lisible par les moteurs) : présentation, entraînements,
+  compétition, questions fréquentes (fiche `FAQPage` schema.org, à garder identique au texte affiché).
+  Infos données par le club le 30/11/2026 : essai gratuit, fléchettes prêtées, débutants bienvenus,
+  licence FFD obligatoire pour le championnat, au minimum 5 joueurs par entraînement.
 - La fenêtre d'accueil des visiteurs n'apparaît pas aux robots des moteurs et des réseaux sociaux.
 
 ## 12. Dépannage et pièges connus
@@ -632,7 +637,7 @@ aller-retour pour la ligue.
 | 31/10/2026 | Relecture complète, tests remis à jour (`tout-tester.sh`), documentation et cahier des charges v2 |
 | 04/11/2026 | Feuille CPARD : vrai PDF d'une page (téléchargement réparé), signature plein écran et à distance, lien spectateurs en direct |
 | 08/11/2026 | Ligue : match à distance avec caméra (script 071, en pause) ; accueil : tournoi privé cliquable pour ses participants ; espace capitaine : bilan CPARD des joueurs (072) |
-| 30/11/2026 | Audit de sécurité ; `.htaccess` (HTTPS, en-têtes, CSP), bibliothèques en local, actions épinglées, codes sûrs (080) ; référencement (titres, descriptions, canonical, noindex, sitemap, robots, fiche SportsClub) |
+| 30/11/2026 | Page « Le club » avec questions fréquentes (référencement) ; audit de sécurité ; `.htaccess` (HTTPS, en-têtes, CSP), bibliothèques en local, actions épinglées, codes sûrs (080) ; référencement (titres, descriptions, canonical, noindex, sitemap, robots, fiche SportsClub) |
 | 22/11/2026 | Doublettes : premier lanceur choisi par chaque équipe, le même à chaque manche (079) ; cricket seul en règles classiques avec points et boutons simple / double / triple par numéro |
 | 20/11/2026 | Feuille CPARD : tout le monde peut scorer (lien adverse sans compte, membres du club) (078) |
 | 18/11/2026 | Migration vers https://dolina.mydarts.org (envoi FTPS automatique), adresses mises à jour |

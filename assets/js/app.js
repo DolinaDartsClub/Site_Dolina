@@ -490,7 +490,7 @@ try { localStorage.removeItem('dolina-lieu'); } catch { /* stockage indisponible
 // en visiteur (choix gardé 7 jours). Évite que les membres passent par
 // « Rejoindre le club » (prise de contact) au lieu de créer leur compte.
 const CLE_VISITEUR = 'dolina-visiteur';
-const PAGES_SANS_ACCUEIL = /(connexion|inscription|mot-de-passe[\w-]*|live|article|scorer|mentions-legales|contact|bientot|mes-donnees)\.html$/;
+const PAGES_SANS_ACCUEIL = /(connexion|inscription|mot-de-passe[\w-]*|live|article|scorer|mentions-legales|contact|club|bientot|mes-donnees)\.html$/;
 async function accueilVisiteur() {
   const page = location.pathname;
   if (PAGES_SANS_ACCUEIL.test(page) || /feuille\.html$/.test(page) && /[?&](code|id)=/.test(location.search)) return;

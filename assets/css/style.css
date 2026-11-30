@@ -2821,3 +2821,16 @@ select.t-niveau { min-height: 34px; padding: 0 8px; border-radius: 8px; backgrou
 @media (max-width: 420px) { .reseau { width: 34px; height: 34px; border-radius: 10px; } .reseau svg { width: 18px; height: 18px; } .entete__reseaux { gap: 4px; } .entete:has(.entete__reseaux) { gap: 8px; } .entete:has(.entete__reseaux) .entete__nom { font-size: 17px; } .entete:has(.entete__reseaux) .entete__marque { gap: 8px; } }
 
 .p-diff { font-size: 11px; color: var(--gris); font-weight: 500; }
+
+/* ---------- Le club (page de présentation, référencement) ---------- */
+.club__intro p { margin: 8px 0 0; color: var(--gris-clair); line-height: 1.5; }
+.club__intro strong { color: var(--blanc); }
+.club__intro .bouton { margin-top: 14px; }
+.club__bloc h2 { margin-top: 0; }
+.club__bloc p { line-height: 1.5; margin: 8px 0 0; }
+.club__bloc h2 + p { margin-top: 4px; }
+.club__bloc a:not(.horaires__lien), .club__faq a { color: var(--orange); }
+.club__faq details { border: 1px solid var(--bord); border-radius: 12px; padding: 12px 14px; margin-top: 8px; background: var(--carte); }
+.club__faq summary { cursor: pointer; font-weight: 600; }
+.club__faq details p { margin: 8px 0 0; color: var(--gris-clair); line-height: 1.5; }
+.horaires__decouvrir { display: block; text-align: center; margin-top: 10px; }

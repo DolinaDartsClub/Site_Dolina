@@ -12,6 +12,8 @@ const FICHIERS = [
   'live.html',
   'bientot.html',
   'mentions-legales.html',
+  'club.html',
+  'assets/js/club.js',
   'inscription.html',
   'connexion.html',
   'mot-de-passe.html',
