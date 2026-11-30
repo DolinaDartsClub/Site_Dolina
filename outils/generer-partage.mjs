@@ -125,7 +125,6 @@ for (const a of articles) {
 <meta name="twitter:image" content="${esc(image)}">
 <link rel="canonical" href="${esc(SITE_URL)}article.html?id=${esc(a.id)}">
 <meta http-equiv="refresh" content="0; url=${esc(cible)}">
-<script>location.replace(${JSON.stringify(cible)});</script>
 <style>body{margin:0;background:#141414;color:#f8f8f8;font-family:system-ui,sans-serif;padding:24px}a{color:#f57a00}</style>
 </head>
 <body>

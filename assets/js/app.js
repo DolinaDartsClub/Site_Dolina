@@ -2,7 +2,7 @@
 //  Outils communs à toutes les pages
 // =====================================================================
 
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+import { createClient } from '../vendor/supabase-js-2.45.4.esm.js';   // copie locale (sécurité : plus de dépendance au CDN)
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js?v=__VERSION__';
 import { calculerEtat } from './x01.js?v=__VERSION__';
 

@@ -34,10 +34,10 @@ jobs:
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - name: Récupérer les fichiers du site
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Installer Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
 
@@ -68,7 +68,7 @@ jobs:
         if: steps.preparer.outputs.publier == 'true' && env.FTP_SERVEUR != ''
         env:
           FTP_SERVEUR: ${{ secrets.FTP_SERVEUR }}
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5 (épinglé : il reçoit le mot de passe FTP)
         with:
           server: ${{ secrets.FTP_SERVEUR }}
           username: ${{ secrets.FTP_UTILISATEUR }}
@@ -76,19 +76,19 @@ jobs:
           server-dir: ${{ secrets.FTP_DOSSIER }}
           local-dir: ./_site/
           protocol: ftps
-          security: loose
+          security: strict   # vérifie le certificat du serveur FTP (protège le mot de passe)
 
       - name: Configurer GitHub Pages
         if: steps.preparer.outputs.publier == 'true'
-        uses: actions/configure-pages@v6
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       - name: Envoyer le site
         if: steps.preparer.outputs.publier == 'true'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: _site
 
       - name: Mettre en ligne
         if: steps.preparer.outputs.publier == 'true'
         id: deploiement
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

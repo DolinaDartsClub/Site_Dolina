@@ -40,6 +40,8 @@ const FICHIERS = [
   'tournoi-creer.html',
   'assets/css/style.css',
   'assets/js/app.js',
+  'assets/js/connexion-filet.js',
+  'assets/vendor/supabase-js-2.45.4.esm.js',
   'assets/js/config.js',
   'assets/js/accueil.js',
   'assets/js/live.js',

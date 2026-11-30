@@ -940,7 +940,7 @@ async function valider() {
 // ----- PDF : un vrai fichier, toujours sur une seule page A4 -----
 
 // Dessinée directement avec jsPDF (texte net, fichier léger, une seule page garantie)
-const LIB_PDF = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+const LIB_PDF = 'assets/vendor/jspdf-2.5.1.umd.min.js';   // copie locale
 const chargerScript = (src) => new Promise((ok, ko) => {
   if (window.jspdf) { ok(); return; }
   const sc = document.createElement('script');

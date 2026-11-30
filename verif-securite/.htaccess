@@ -1,0 +1,39 @@
+# =====================================================================
+#  Dolina Darts Club : réglages de sécurité du serveur (OVH / Apache)
+#  Lu seulement par dolina.mydarts.org (GitHub Pages l'ignore).
+#  Chaque bloc est protégé par <IfModule> : si un module manque, le bloc est ignoré.
+# =====================================================================
+
+# --- 1. Toujours en HTTPS (sans boucle derrière un proxy) ---
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # --- 2. Le navigateur retient le HTTPS pendant 1 an (pas les autres sous-domaines de mydarts.org) ---
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # --- 3. Personne ne peut afficher le site dans un cadre d'un autre site (piège à clics) ---
+  Header always set X-Frame-Options "SAMEORIGIN"
+
+  # --- 4. Pas de devinette du type de fichier, adresse d'origine limitée, capteurs inutiles coupés ---
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(self), payment=(), usb=()"
+
+  # --- 5. Ce que les pages ont le droit de charger (CSP) ---
+  #  Scripts : uniquement ceux du site (supabase-js et jsPDF sont copiés dans assets/vendor).
+  #  Données : la base Supabase du club. Polices : Google Fonts. Styles en ligne permis (mise en page).
+  #  Si une nouvelle ressource externe est ajoutée au site, il faut l'ajouter ici.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://zygebzwobnxutowiqgxk.supabase.co; connect-src 'self' https://zygebzwobnxutowiqgxk.supabase.co wss://zygebzwobnxutowiqgxk.supabase.co; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+</IfModule>
+
+# --- 6. Fichiers qui n'ont rien à faire en ligne ---
+<FilesMatch "^\.|\.(map|md|sql|sh|env|bak|log)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
