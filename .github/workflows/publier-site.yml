@@ -76,7 +76,10 @@ jobs:
           server-dir: ${{ secrets.FTP_DOSSIER }}
           local-dir: ./_site/
           protocol: ftps
-          security: strict   # vérifie le certificat du serveur FTP (protège le mot de passe)
+          # Le serveur FTP présente un certificat auto-signé (essai « strict » du 30/11/2026 refusé) :
+          # la connexion reste chiffrée mais le certificat n'est pas vérifié. À passer en « strict »
+          # dès que l'hébergeur installe un vrai certificat sur le FTP (ou passer en SFTP).
+          security: loose
 
       - name: Configurer GitHub Pages
         if: steps.preparer.outputs.publier == 'true'
