@@ -2691,7 +2691,7 @@ body.sans-defilement { overflow: hidden; }
 .accueil-visiteur { z-index: 60; }
 .accueil-visiteur__boite { text-align: center; }
 .accueil-visiteur__boite .lieu-choix { text-decoration: none; }
-.accueil-visiteur__logo { width: 72px; height: 72px; margin: 0 auto; }
+.accueil-visiteur__logo { display: block; width: auto; height: 96px; aspect-ratio: 291 / 376; object-fit: contain; margin: 0 auto; }
 .accueil-visiteur__boite h2 { font-family: var(--police-titre); font-size: 24px; text-transform: uppercase; }
 .a-titre-b { margin-top: 22px; }
 /* Espace admin : message flottant (la page ne remonte plus) */
