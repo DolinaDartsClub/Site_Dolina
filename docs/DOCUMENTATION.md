@@ -449,6 +449,7 @@ par numéro avec simple / double / triple. Le jeu 2 « cricket » du **Pentadart
 | 077 | Ligue : matchs en pause (`partie_active`, `reprendre_partie_tournoi`), départage par différence de manches, ordre des tournois | ✅ |
 | 078 | Feuille CPARD : scorer et saisie du score par le lien adverse (sans compte) et par tout membre du club | ✅ |
 | 079 | Doublettes : choix du premier lanceur de chaque équipe (`choisir_premier_lanceur`) | ⏳ |
+| 080 | Sécurité : codes de feuille et de tournoi tirés au hasard sûr (`code_aleatoire`) | ⏳ |
 
 Le dossier `supabase/emails/` contient les modèles d'emails (confirmation, nouveau mot de passe) à coller dans
 Supabase › Authentication › Email Templates le jour où les emails seront activés.
@@ -499,7 +500,7 @@ d'Actions pour `outils/generer-partage.mjs`, `PG*` pour la base de test locale, 
 | `node outils/test-compter.mjs` | Compter une manche | 25 réussis |
 | `node outils/test-pentadarts.mjs` | Pentadarts, Capital, Cricket | 67 réussis |
 | `node outils/test-echauffement.mjs` | Échauffement | 20 réussis |
-| `bash outils/test-base/tout-tester.sh` | **Toute la base** : droits, tournois, ligue, feuille, niveaux… (42 groupes, base neuve à chaque groupe) | **856 réussis, 0 échec** |
+| `bash outils/test-base/tout-tester.sh` | **Toute la base** : droits, tournois, ligue, feuille, niveaux… (43 groupes, base neuve à chaque groupe) | **862 réussis, 0 échec** |
 
 La base de test est un Postgres 16 local qui imite Supabase (`stub.sql`) : voir `outils/test-base/LISEZMOI.md`.
 Utilisateurs de test : Tony (admin), Will, Franck, Gérald (membres), Paul (en attente).
@@ -543,6 +544,31 @@ de Supabase ne sauvegarde pas). Les images ne sont pas dans le fichier (seulemen
 - Les droits sont garantis par la base (RLS + fonctions qui vérifient le rôle) : la page n'est qu'un affichage.
 - Données sensibles masquées par la base : niveaux, code du lien adverse (feuille), compositions avant
   lancement, coordonnées privées, ligue masquée.
+- **Audit du 30/11/2026** (`outils/test-base/test-securite.sql`, rejoué à chaque test) : visiteur, compte en
+  attente et simple membre ne peuvent ni lire les données privées ni se donner des droits ; aucun texte
+  saisi (noms, articles, feuille) ne s'exécute dans les pages.
+- **Réglages du serveur** : `.htaccess` à la racine (lu par OVH, ignoré par GitHub Pages) : HTTPS forcé,
+  HSTS 1 an (sans les autres sous-domaines de mydarts.org), interdiction d'afficher le site dans un cadre,
+  **CSP** : scripts du site uniquement, données vers la base Supabase du club, polices Google. Note A/A+ sur
+  securityheaders.com. ⚠️ Toute nouvelle ressource externe (script, image, API) doit être ajoutée à la CSP,
+  sinon le navigateur la bloque. Aucun script en ligne dans les pages (`connexion-filet.js`).
+- **Bibliothèques** copiées dans `assets/vendor/` (supabase-js 2.45.4 regroupé avec esbuild, jsPDF 2.5.1) :
+  plus de dépendance au CDN. Pour changer de version : `npm i @supabase/supabase-js@X`, puis
+  `esbuild e.js --bundle --format=esm --minify --target=es2019` avec `export * from '@supabase/supabase-js'`.
+- **Publication** : actions GitHub épinglées par empreinte (commit). FTPS en `security: loose` car le FTP
+  d'OVH présente un certificat auto-signé (essai `strict` refusé) : à passer en `strict` si l'hébergeur
+  installe un vrai certificat.
+- **Codes de partage** (script 080) : tirés au hasard sûr (`code_aleatoire`, à partir de `gen_random_uuid`).
+
+### 11.1 Référencement
+
+- Pages proposées aux moteurs : accueil, équipes, tournois, contact, mentions légales et chaque article
+  (titre, description et adresse officielle `canonical` vers dolina.mydarts.org, ce qui évite le doublon avec
+  la copie GitHub Pages). Toutes les autres pages portent `noindex`.
+- `robots.txt` et `sitemap.xml` sont générés à chaque publication par `outils/generer-partage.mjs`
+  (articles publiés compris).
+- Accueil : titre et `<h1>` avec la ville, fiche `SportsClub` (schema.org : adresse, horaires, réseaux).
+- La fenêtre d'accueil des visiteurs n'apparaît pas aux robots des moteurs et des réseaux sociaux.
 
 ## 12. Dépannage et pièges connus
 
@@ -606,6 +632,7 @@ aller-retour pour la ligue.
 | 31/10/2026 | Relecture complète, tests remis à jour (`tout-tester.sh`), documentation et cahier des charges v2 |
 | 04/11/2026 | Feuille CPARD : vrai PDF d'une page (téléchargement réparé), signature plein écran et à distance, lien spectateurs en direct |
 | 08/11/2026 | Ligue : match à distance avec caméra (script 071, en pause) ; accueil : tournoi privé cliquable pour ses participants ; espace capitaine : bilan CPARD des joueurs (072) |
+| 30/11/2026 | Audit de sécurité ; `.htaccess` (HTTPS, en-têtes, CSP), bibliothèques en local, actions épinglées, codes sûrs (080) ; référencement (titres, descriptions, canonical, noindex, sitemap, robots, fiche SportsClub) |
 | 22/11/2026 | Doublettes : premier lanceur choisi par chaque équipe, le même à chaque manche (079) ; cricket seul en règles classiques avec points et boutons simple / double / triple par numéro |
 | 20/11/2026 | Feuille CPARD : tout le monde peut scorer (lien adverse sans compte, membres du club) (078) |
 | 18/11/2026 | Migration vers https://dolina.mydarts.org (envoi FTPS automatique), adresses mises à jour |

@@ -137,5 +137,28 @@ for (const a of articles) {
 }
 
 await writeFile(join(SORTIE, 'a', 'signature.json'), signature);
+
+// ---------- 5. Référencement : robots.txt et plan du site ----------
+// Seules les pages publiques utiles sont proposées aux moteurs de recherche ;
+// les pages réservées aux membres portent « noindex » dans leur en-tête.
+const PAGES_PUBLIQUES = [['', '1.0', 'daily'], ['equipes.html', '0.8', 'weekly'], ['tournois.html', '0.6', 'weekly'],
+  ['contact.html', '0.7', 'monthly'], ['mentions-legales.html', '0.2', 'yearly']];
+const jour = (d) => String(d || new Date().toISOString()).slice(0, 10);
+const plan = [
+  ...PAGES_PUBLIQUES.map(([p, prio, freq]) => `  <url><loc>${esc(SITE_URL + p)}</loc><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`),
+  ...articles.map((a) => `  <url><loc>${esc(`${SITE_URL}article.html?id=${a.id}`)}</loc><lastmod>${jour(a.updated_at || a.published_at)}</lastmod><priority>0.5</priority></url>`),
+];
+await writeFile(join(SORTIE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${plan.join('\n')}\n</urlset>\n`);
+await writeFile(join(SORTIE, 'robots.txt'), `User-agent: *
+Disallow: /admin.html
+Disallow: /capitaine.html
+Disallow: /scorer.html
+Disallow: /feuille.html
+Disallow: /mes-donnees.html
+Disallow: /compte.html
+
+Sitemap: ${SITE_URL}sitemap.xml
+`);
+console.log(`Plan du site : ${plan.length} adresse(s).`);
 console.log(`${articles.length} page(s) d'aperçu générée(s) dans _site/a/.`);
 await sortieGitHub('publier', 'true');

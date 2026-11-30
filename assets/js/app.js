@@ -494,6 +494,8 @@ const PAGES_SANS_ACCUEIL = /(connexion|inscription|mot-de-passe[\w-]*|live|artic
 async function accueilVisiteur() {
   const page = location.pathname;
   if (PAGES_SANS_ACCUEIL.test(page) || /feuille\.html$/.test(page) && /[?&](code|id)=/.test(location.search)) return;
+  // Moteurs de recherche : pas de fenêtre d'accueil (elle masquerait le contenu de la page)
+  if (/bot|crawl|spider|slurp|lighthouse|facebookexternalhit|whatsapp/i.test(navigator.userAgent)) return;
   try {
     const t = Number(localStorage.getItem(CLE_VISITEUR) || 0);
     if (Date.now() - t < 7 * 86400000) return;

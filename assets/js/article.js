@@ -45,6 +45,11 @@ async function charger() {
   }
 
   document.title = `${a.title} – Dolina Darts Club`;
+  // Référencement : description et adresse officielle de l'article
+  const meta = (sel, cree) => document.head.querySelector(sel) || document.head.appendChild(Object.assign(document.createElement(cree.tag), cree.attrs));
+  const resume = String(a.body || '').replace(/\s+/g, ' ').trim();
+  if (resume) meta('meta[name="description"]', { tag: 'meta', attrs: { name: 'description' } }).content = resume.length > 160 ? `${resume.slice(0, 159).trim()}…` : resume;
+  if (a.published) meta('link[rel="canonical"]', { tag: 'link', attrs: { rel: 'canonical' } }).href = `https://dolina.mydarts.org/article.html?id=${encodeURIComponent(a.id)}`;
   const image = a.image_path ? urlImage(a.image_path) : '';
   // Annonce d'une équipe qui a son propre logo (script 055) : il remplace la photo absente
   const logoEq = !image && a.teams?.logo ? urlLogo(a.teams.logo) : '';
