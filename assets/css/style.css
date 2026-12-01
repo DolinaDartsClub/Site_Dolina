@@ -2834,3 +2834,12 @@ select.t-niveau { min-height: 34px; padding: 0 8px; border-radius: 8px; backgrou
 .club__faq summary { cursor: pointer; font-weight: 600; }
 .club__faq details p { margin: 8px 0 0; color: var(--gris-clair); line-height: 1.5; }
 .horaires__decouvrir { display: block; text-align: center; margin-top: 10px; }
+
+/* ---------- Espace capitaine : ajouter un joueur à l'effectif ---------- */
+.cap-ajout__ouvrir { margin: 0 0 10px; }
+.cap-ajout { border: 1px solid var(--bord); border-radius: var(--rayon); padding: 12px; margin-bottom: 12px; background: var(--carte); }
+.cap-ajout .champ { margin-top: 0; }
+.cap-ajout .cap-liste { margin-top: 10px; }
+.cap-ajout .cap-ligne { animation: none; }
+.cap-ajout__aide { margin: 10px 0 0; }
+.cap-ajout__aide a { color: var(--orange); }

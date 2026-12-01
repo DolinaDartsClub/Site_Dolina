@@ -145,6 +145,15 @@ async function afficher() {
 
     <section class="section" id="cap-effectif">
       <h2 class="section__titre">Effectif <span class="section__aide">${effectif.length} joueur${effectif.length > 1 ? 's' : ''}</span></h2>
+      ${admin || estCapitaineDe(t, moi.id) ? `
+      <button type="button" class="bouton bouton--plein cap-ajout__ouvrir" data-ajout-ouvrir aria-expanded="false" aria-controls="cap-ajout">+ Ajouter un joueur</button>
+      <div class="cap-ajout" id="cap-ajout" hidden>
+        <label class="champ">Rechercher un membre du club
+          <input type="search" id="cap-ajout-recherche" placeholder="Prénom, nom ou surnom" autocomplete="off" data-liste="jamais">
+        </label>
+        <ul class="cap-liste" id="cap-ajout-liste" aria-live="polite"></ul>
+        <p class="match__format cap-ajout__aide">Le joueur n'apparaît pas ? Il doit d'abord créer son compte sur le site (<a href="inscription.html">Créer mon compte joueur</a>) et être validé par un admin.</p>
+      </div>` : ''}
       ${effectif.length ? `<ul class="cap-liste">${effectif.map((m) => `
         <li class="cap-ligne">
           ${avatar(m.profiles, 'avatar--liste')}
@@ -189,9 +198,80 @@ zone.addEventListener('change', async (e) => {
   afficher();
 });
 
+// ---------- Ajouter un joueur à l'effectif (script 081) ----------
+let membresClub = null;   // { profils actifs, équipes de chacun }
+
+async function chargerMembresClub() {
+  const [rp, rm, rt] = await Promise.all([
+    supabase.from('profiles').select('id, first_name, last_name, nickname, use_nickname, photo_path, status').eq('status', 'active'),
+    supabase.from('team_members').select('team_id, profile_id, status').in('status', ['accepted', 'pending']),
+    supabase.from('teams').select('id, name'),
+  ]);
+  if (rp.error) throw rp.error;
+  const nomsEquipes = new Map((rt.data || []).map((x) => [x.id, x.name]));
+  const rattach = new Map();
+  (rm.data || []).forEach((m) => {
+    if (!rattach.has(m.profile_id)) rattach.set(m.profile_id, []);
+    rattach.get(m.profile_id).push({ team: m.team_id, nom: nomsEquipes.get(m.team_id) || 'une équipe', statut: m.status });
+  });
+  membresClub = { profils: (rp.data || []).sort((a, b) => nomAffiche(a).localeCompare(nomAffiche(b), 'fr')), rattach };
+}
+
+const sansAccent = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function listerAjoutables() {
+  const liste = document.getElementById('cap-ajout-liste');
+  if (!liste || !membresClub) return;
+  const q = sansAccent(document.getElementById('cap-ajout-recherche').value.trim());
+  const candidats = membresClub.profils.filter((p) => {
+    const ici = (membresClub.rattach.get(p.id) || []).find((r) => r.team === active);
+    if (ici?.statut === 'accepted') return false;   // déjà dans l'effectif
+    return !q || sansAccent(`${p.first_name} ${p.last_name} ${p.nickname || ''} ${nomAffiche(p)}`).includes(q);
+  });
+  liste.innerHTML = candidats.slice(0, 30).map((p) => {
+    const r = membresClub.rattach.get(p.id) || [];
+    const ailleurs = r.filter((x) => x.team !== active && x.statut === 'accepted').map((x) => x.nom);
+    const demande = r.some((x) => x.team === active && x.statut === 'pending');
+    const infos = [demande ? 'A demandé à rejoindre l\'équipe' : '', ailleurs.length ? `Déjà dans ${ailleurs.join(', ')}` : ''].filter(Boolean).join(' · ');
+    return `
+      <li class="cap-ligne">
+        ${avatar(p, 'avatar--liste')}
+        <span class="cap-ligne__texte"><strong>${esc(nomAffiche(p))}</strong>${infos ? `<small>${esc(infos)}</small>` : ''}</span>
+        <span class="cap-ligne__actions"><button type="button" class="bouton bouton--petit bouton--plein" data-ajouter="${p.id}" data-nom="${esc(nomAffiche(p))}">Ajouter</button></span>
+      </li>`;
+  }).join('') || `<li class="vide">${q ? 'Aucun membre ne correspond.' : 'Tous les membres du club sont déjà dans l\'équipe.'}</li>`;
+  if (candidats.length > 30) liste.insertAdjacentHTML('beforeend', `<li class="match__format">${candidats.length - 30} autre(s) : précisez la recherche.</li>`);
+}
+
+zone.addEventListener('input', (e) => { if (e.target.id === 'cap-ajout-recherche') listerAjoutables(); });
+
 zone.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.hasAttribute('data-ajout-ouvrir')) {
+    const panneau = document.getElementById('cap-ajout');
+    const ouvrir = panneau.hidden;
+    panneau.hidden = !ouvrir;
+    b.setAttribute('aria-expanded', String(ouvrir));
+    if (!ouvrir) return;
+    document.getElementById('cap-ajout-liste').innerHTML = '<li class="vide">Chargement…</li>';
+    try { await chargerMembresClub(); } catch (err) { document.getElementById('cap-ajout-liste').innerHTML = `<li class="vide">${esc(erreurFr(err))}</li>`; return; }
+    listerAjoutables();
+    document.getElementById('cap-ajout-recherche').focus();
+    return;
+  }
+  if (b.dataset.ajouter) {
+    const t = equipes.find((x) => x.id === active);
+    b.disabled = true;
+    const { error } = await supabase.rpc('capitaine_ajouter_joueur', { p_team: active, p_profile: b.dataset.ajouter });
+    if (error) {
+      b.disabled = false;
+      return message(zoneMsg, error.code === 'P0001' ? error.message
+        : /capitaine_ajouter_joueur/.test(error.message || '') ? 'Le script SQL 081 n\'est pas encore lancé sur Supabase.' : erreurFr(error));
+    }
+    message(zoneMsg, `${b.dataset.nom} fait maintenant partie de l'équipe ${t.name}.`, 'ok');
+    return afficher();
+  }
   if (b.dataset.cap) {
     b.disabled = true;
     const { data, error } = await supabase.from('team_members').update({ status: b.dataset.cap })
