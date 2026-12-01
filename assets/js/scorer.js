@@ -430,8 +430,10 @@ function valider(score) {
     $('choix-finish').innerHTML = [1, 2, 3].filter((n) => n >= mini)
       .map((n) => `<button type="button" class="bouton bouton--plein touche-choix" data-flechettes="${n}">${n}</button>`).join('');
     $('fen-finish').hidden = false;
+  } else if (reste <= 50) {
+    // À 50 ou moins (finish possible) : une seule question, le nombre de tentatives aux doubles
+    demanderDouble(1, 3);
   } else {
-    // On ne demande les fléchettes au double qu'à la fin d'une manche (finish)
     enregistrer();
   }
 }
@@ -439,7 +441,7 @@ function valider(score) {
 function demanderDouble(min, max) {
   $('aide-double').textContent = enAttente.nature === 'finish'
     ? 'Y compris la fléchette du finish.'
-    : `${enAttente.nature === 'bust' || enAttente.reste <= 50 ? `Reste ${enAttente.reste}` : `De ${enAttente.reste} à ${enAttente.reste - enAttente.score}`} : fléchettes lancées sur un double pendant cette volée.`;
+    : `Reste ${enAttente.reste} : fléchettes lancées sur un double pendant cette volée.`;
   const options = [];
   for (let n = min; n <= max; n++) options.push(n);
   $('choix-double').innerHTML = options
