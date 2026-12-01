@@ -449,8 +449,8 @@ par numéro avec simple / double / triple. Le jeu 2 « cricket » du **Pentadart
 | 076 | Ligue interne visible des capitaines en lecture (`est_capitaine`, `ligue_ouverte_capitaine`) | ✅ |
 | 077 | Ligue : matchs en pause (`partie_active`, `reprendre_partie_tournoi`), départage par différence de manches, ordre des tournois | ✅ |
 | 078 | Feuille CPARD : scorer et saisie du score par le lien adverse (sans compte) et par tout membre du club | ✅ |
-| 079 | Doublettes : choix du premier lanceur de chaque équipe (`choisir_premier_lanceur`) | ⏳ |
-| 080 | Sécurité : codes de feuille et de tournoi tirés au hasard sûr (`code_aleatoire`) | ⏳ |
+| 079 | Doublettes : choix du premier lanceur de chaque équipe (`choisir_premier_lanceur`) | ✅ |
+| 080 | Sécurité : codes de feuille et de tournoi tirés au hasard sûr (`code_aleatoire`) | ✅ |
 
 Le dossier `supabase/emails/` contient les modèles d'emails (confirmation, nouveau mot de passe) à coller dans
 Supabase › Authentication › Email Templates le jour où les emails seront activés.
