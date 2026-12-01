@@ -431,8 +431,8 @@ function valider(score) {
       .map((n) => `<button type="button" class="bouton bouton--plein touche-choix" data-flechettes="${n}">${n}</button>`).join('');
     $('fen-finish').hidden = false;
   } else if (reste <= 50) {
-    // À 50 ou moins (finish possible) : une seule question, le nombre de tentatives aux doubles
-    demanderDouble(1, 3);
+    // À 50 ou moins (finish possible) : une seule question, le nombre de tentatives aux doubles (0 à 3)
+    demanderDouble(0, 3);
   } else {
     enregistrer();
   }

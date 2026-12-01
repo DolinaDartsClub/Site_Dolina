@@ -189,7 +189,7 @@ Continuer en tant que visiteur » (pas sur connexion, inscription, live, article
 - **Prolongation** (script 067, option des tournois/ligue) : en « premier à N », à **(N-1)-(N-1)** il faut
   **N+1** manches (ligue : premier à 4, 5 si 3-3). Le moteur `x01.js` l'applique ; le format s'affiche
   « premier à 4 manches (5 si 3-3) ».
-- Saisie : pavé, raccourcis de scores, « Nombre de tentatives aux doubles » (1, 2 ou 3) demandé quand la volée part de 50 ou moins, et au finish, appui long = saisie du reste,
+- Saisie : pavé, raccourcis de scores, « Nombre de tentatives aux doubles » (0 à 3) demandé quand la volée part de 50 ou moins, et au finish, appui long = saisie du reste,
   guide de finish (masqué par défaut en tournoi), annonce vocale.
 - **Double 2 contre 2** (script 079) : avant sa première volée, chaque équipe choisit son **premier lanceur**
   (`choisir_premier_lanceur` ; scoreur, joueur de l'équipe ou lien de la feuille CPARD). Il commence **chaque
@@ -638,7 +638,7 @@ aller-retour pour la ligue.
 | 31/10/2026 | Relecture complète, tests remis à jour (`tout-tester.sh`), documentation et cahier des charges v2 |
 | 04/11/2026 | Feuille CPARD : vrai PDF d'une page (téléchargement réparé), signature plein écran et à distance, lien spectateurs en direct |
 | 08/11/2026 | Ligue : match à distance avec caméra (script 071, en pause) ; accueil : tournoi privé cliquable pour ses participants ; espace capitaine : bilan CPARD des joueurs (072) |
-| 01/12/2026 | Scorer : la question « Nombre de tentatives aux doubles » (1, 2, 3) revient à 50 ou moins |
+| 01/12/2026 | Scorer : la question « Nombre de tentatives aux doubles » (0 à 3) revient à 50 ou moins |
 | 01/12/2026 | Espace capitaine : « Ajouter un joueur » à l'effectif (membres validés, recherche, équipe déjà occupée signalée sans bloquer) (081) |
 | 30/11/2026 | Page « Le club » avec questions fréquentes (référencement) ; audit de sécurité ; `.htaccess` (HTTPS, en-têtes, CSP), bibliothèques en local, actions épinglées, codes sûrs (080) ; référencement (titres, descriptions, canonical, noindex, sitemap, robots, fiche SportsClub) |
 | 22/11/2026 | Doublettes : premier lanceur choisi par chaque équipe, le même à chaque manche (079) ; cricket seul en règles classiques avec points et boutons simple / double / triple par numéro |
