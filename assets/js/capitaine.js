@@ -4,7 +4,7 @@
 //  Un capitaine voit son équipe ; un admin choisit n'importe quelle équipe.
 // =====================================================================
 
-import { supabase, esc, message, erreurFr, profilConnecte, nomAffiche, avatar, estCapitaineDe, barreRubriques } from './app.js?v=__VERSION__';
+import { supabase, esc, message, erreurFr, profilConnecte, nomAffiche, avatar, estCapitaineDe, vicesDe, barreRubriques } from './app.js?v=__VERSION__';
 import { blocRencontresRetard } from './retard.js?v=__VERSION__';
 import { chargerClubs, logoAdversaire } from './logos.js?v=__VERSION__';
 import { afficherStatsEquipe } from './cap-stats.js?v=__VERSION__';
@@ -157,7 +157,7 @@ async function afficher() {
       ${effectif.length ? `<ul class="cap-liste">${effectif.map((m) => `
         <li class="cap-ligne">
           ${avatar(m.profiles, 'avatar--liste')}
-          <a class="cap-ligne__texte" href="profil.html?id=${encodeURIComponent(m.profile_id)}"><strong>${esc(nomAffiche(m.profiles))}</strong>${m.profile_id === t.captain_id ? '<small class="eq-cap">Capitaine</small>' : (m.profile_id === t.vice_captain_id ? '<small class="eq-cap eq-cap--vice">Vice-capitaine</small>' : '')}</a>
+          <a class="cap-ligne__texte" href="profil.html?id=${encodeURIComponent(m.profile_id)}"><strong>${esc(nomAffiche(m.profiles))}</strong>${m.profile_id === t.captain_id ? '<small class="eq-cap">Capitaine</small>' : (vicesDe(t).includes(m.profile_id) ? '<small class="eq-cap eq-cap--vice">Vice-capitaine</small>' : '')}</a>
           ${(admin || estCapitaineDe(t, moi.id)) && m.profile_id !== t.captain_id && m.profile_id !== moi.id ? `<span class="cap-ligne__actions"><button type="button" class="bouton bouton--petit" data-retirer="${m.profile_id}" data-nom="${esc(nomAffiche(m.profiles))}">Retirer</button></span>` : ''}
         </li>`).join('')}</ul>` : '<p class="vide">Aucun joueur dans l\'équipe pour l\'instant.</p>'}
     </section>
@@ -167,25 +167,65 @@ async function afficher() {
   afficherStatsEquipe(document.getElementById('cap-stats'), t, effectif);
 }
 
-// Vice-capitaine : mêmes accès que le capitaine ; choisi par un admin ou par le capitaine
+// Vice-capitaines : mêmes accès que le capitaine ; choisis par un admin ou par le capitaine.
+// Script 082 : plusieurs vice-capitaines (vice_captain_ids) ; avant, un seul (vice_captain_id).
 function blocVice(t, effectif, admin) {
   if (!('vice_captain_id' in t)) return '';   // script 036 pas encore lancé
-  const vice = effectif.find((m) => m.profile_id === t.vice_captain_id);
+  const plusieurs = 'vice_captain_ids' in t;
+  const vices = vicesDe(t);
+  const nom = (id) => { const m = effectif.find((x) => x.profile_id === id); return m ? nomAffiche(m.profiles) : 'Membre'; };
   const peutChoisir = admin || t.captain_id === moi.id;
   if (!peutChoisir) {
-    return `<p class="match__format cap-vice">Vice-capitaine : <strong>${vice ? esc(nomAffiche(vice.profiles)) : 'aucun'}</strong></p>`;
+    return `<p class="match__format cap-vice">Vice-capitaine${vices.length > 1 ? 's' : ''} : <strong>${vices.length ? vices.map((v) => esc(nom(v))).join(', ') : 'aucun'}</strong></p>`;
   }
-  const choixPossibles = effectif.filter((m) => m.profile_id !== t.captain_id && m.profiles?.status === 'active');
-  return `
+  const choixPossibles = effectif.filter((m) => m.profile_id !== t.captain_id && m.profiles?.status === 'active' && !vices.includes(m.profile_id));
+  if (!plusieurs) {
+    return `
     <label class="champ cap-vice">Vice-capitaine <small>(mêmes accès que le capitaine)</small>
       <select data-vice data-liste="jamais">
         <option value="">Aucun</option>
-        ${choixPossibles.map((m) => `<option value="${m.profile_id}" ${m.profile_id === t.vice_captain_id ? 'selected' : ''}>${esc(nomAffiche(m.profiles))}</option>`).join('')}
+        ${effectif.filter((m) => m.profile_id !== t.captain_id && m.profiles?.status === 'active').map((m) => `<option value="${m.profile_id}" ${m.profile_id === t.vice_captain_id ? 'selected' : ''}>${esc(nomAffiche(m.profiles))}</option>`).join('')}
       </select>
     </label>`;
+  }
+  return `
+    <div class="cap-vice">
+      <p class="cap-vice__titre">Vice-capitaines <small>(mêmes accès que le capitaine)</small></p>
+      ${vices.length ? `<ul class="cap-vices">${vices.map((v) => `
+        <li><span>${esc(nom(v))}</span><button type="button" class="cap-vices__retirer" data-vice-retirer="${v}" data-nom="${esc(nom(v))}" aria-label="Retirer ${esc(nom(v))} des vice-capitaines">×</button></li>`).join('')}</ul>`
+        : '<p class="match__format" style="margin:4px 0">Aucun vice-capitaine pour l\'instant.</p>'}
+      ${choixPossibles.length ? `
+      <label class="champ cap-vice__ajout"><span class="visuellement-cache">Ajouter un vice-capitaine</span>
+        <select data-vice-ajouter data-liste="jamais">
+          <option value="">+ Ajouter un vice-capitaine…</option>
+          ${choixPossibles.map((m) => `<option value="${m.profile_id}">${esc(nomAffiche(m.profiles))}</option>`).join('')}
+        </select>
+      </label>` : ''}
+    </div>`;
+}
+
+async function modifierVice(profil, ajouter, nomJoueur) {
+  const t = equipes.find((x) => x.id === active);
+  const { error } = await supabase.rpc('modifier_vice_capitaine', { p_team: active, p_profile: profil, p_ajouter: ajouter });
+  if (error) {
+    message(zoneMsg, error.code === 'P0001' ? error.message
+      : /modifier_vice_capitaine/.test(error.message || '') ? 'Le script SQL 082 n\'est pas encore lancé sur Supabase.' : erreurFr(error));
+    return afficher();
+  }
+  const liste = vicesDe(t).filter((v) => v !== profil);
+  t.vice_captain_ids = ajouter ? [...liste, profil] : liste;
+  t.vice_captain_id = t.vice_captain_ids[0] || null;
+  message(zoneMsg, ajouter ? `${nomJoueur} est vice-capitaine de ${t.name}.` : `${nomJoueur} n'est plus vice-capitaine de ${t.name}.`, 'ok');
+  afficher();
 }
 
 zone.addEventListener('change', async (e) => {
+  const a = e.target.closest('select[data-vice-ajouter]');
+  if (a) {
+    if (!a.value) return;
+    a.disabled = true;
+    return modifierVice(a.value, true, a.selectedOptions[0].textContent);
+  }
   const s = e.target.closest('select[data-vice]');
   if (!s) return;
   s.disabled = true;
@@ -248,6 +288,11 @@ zone.addEventListener('input', (e) => { if (e.target.id === 'cap-ajout-recherche
 zone.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.dataset.viceRetirer) {
+    if (!confirm(`Retirer ${b.dataset.nom} des vice-capitaines ?`)) return;
+    b.disabled = true;
+    return modifierVice(b.dataset.viceRetirer, false, b.dataset.nom);
+  }
   if (b.hasAttribute('data-ajout-ouvrir')) {
     const panneau = document.getElementById('cap-ajout');
     const ouvrir = panneau.hidden;

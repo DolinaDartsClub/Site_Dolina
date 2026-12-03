@@ -5,7 +5,7 @@
 //  l'admin celles des trois équipes. Export vers l'agenda (.ics).
 // =====================================================================
 
-import { supabase, esc, message, erreurFr, profilConnecte, nomAffiche, avatar, estCapitaineDe } from './app.js?v=__VERSION__';
+import { supabase, esc, message, erreurFr, profilConnecte, nomAffiche, avatar, estCapitaineDe, vicesDe } from './app.js?v=__VERSION__';
 import { debutSaison, nomSaison } from './profil-commun.js?v=__VERSION__';
 import { telechargerIcs } from './ics.js?v=__VERSION__';
 import { afficherFil } from './fil.js?v=__VERSION__';
@@ -198,7 +198,7 @@ function afficher() {
   const bilan = { V: 0, N: 0, D: 0 };
   liste.forEach((r) => { const x = resultat(r); if (x) bilan[x.code] += 1; });
   const capitaine = (effectifs[t.id] || []).find((p) => p.id === t.captain_id);
-  const vice = t.vice_captain_id ? (effectifs[t.id] || []).find((p) => p.id === t.vice_captain_id) : null;
+  const vices = vicesDe(t).map((v) => (effectifs[t.id] || []).find((p) => p.id === v)).filter(Boolean);
   const effectif = effectifs[t.id];
 
   zone.innerHTML = `
@@ -213,7 +213,7 @@ function afficher() {
         <span class="eq-bilan__case"><b>${bilan.N}</b>nul${bilan.N > 1 ? 's' : ''}</span>
         <span class="eq-bilan__case eq-bilan__case--d"><b>${bilan.D}</b>défaite${bilan.D > 1 ? 's' : ''}</span>
       </div>
-      ${capitaine ? `<p class="match__format" style="margin:0">Capitaine : <strong>${esc(nomAffiche(capitaine))}</strong>${vice ? ` · Vice-capitaine : <strong>${esc(nomAffiche(vice))}</strong>` : ''}</p>` : ''}
+      ${capitaine ? `<p class="match__format" style="margin:0">Capitaine : <strong>${esc(nomAffiche(capitaine))}</strong>${vices.length ? ` · Vice-capitaine${vices.length > 1 ? 's' : ''} : <strong>${vices.map((v) => esc(nomAffiche(v))).join(', ')}</strong>` : ''}</p>` : ''}
       <div class="actions">
         ${gerer ? '<button type="button" class="bouton bouton--plein bouton--petit" id="btn-ajouter">+ Ajouter une rencontre</button>' : ''}
         ${agendables.length ? `<button type="button" class="bouton bouton--petit" id="btn-agenda-saison">${agendables.length > 1 ? `Les ${agendables.length} prochains matchs` : 'Le prochain match'} dans mon agenda</button>` : ''}
@@ -240,7 +240,7 @@ function afficher() {
       <div class="eq-effectif">${effectif.map((p) => `
         <a class="eq-joueur" href="profil.html?id=${encodeURIComponent(p.id)}">
           ${avatar(p, 'avatar--liste')}
-          <span>${esc(nomAffiche(p))}${p.id === t.captain_id ? ' <small class="eq-cap">Capitaine</small>' : (p.id === t.vice_captain_id ? ' <small class="eq-cap eq-cap--vice">Vice-capitaine</small>' : '')}</span>
+          <span>${esc(nomAffiche(p))}${p.id === t.captain_id ? ' <small class="eq-cap">Capitaine</small>' : (vicesDe(t).includes(p.id) ? ' <small class="eq-cap eq-cap--vice">Vice-capitaine</small>' : '')}</span>
         </a>`).join('') || '<p class="vide">Aucun joueur.</p>'}</div>
     </section>` : (moi ? '' : '<p class="match__format eq-connexion"><a href="connexion.html">Connectez-vous</a> pour voir les joueurs de chaque équipe.</p>')}
 

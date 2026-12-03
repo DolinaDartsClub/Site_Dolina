@@ -6,7 +6,7 @@
 //  Les droits sont vérifiés par la base : un non-admin ne peut rien modifier.
 // =====================================================================
 
-import { supabase, esc, message, erreurFr, profilConnecte, dateFr, nomComplet as nomCompletJoueur, avatar, DOSSIER_PHOTOS, formatPartie, identifiantDe, surPlace } from './app.js?v=__VERSION__';
+import { supabase, esc, message, erreurFr, profilConnecte, dateFr, nomComplet as nomCompletJoueur, avatar, DOSSIER_PHOTOS, formatPartie, identifiantDe, surPlace, vicesDe } from './app.js?v=__VERSION__';
 import { initSansEmail } from './admin-sans-email.js?v=__VERSION__';
 import { initRattachementInvites } from './admin-invites.js?v=__VERSION__';
 import { initActus } from './admin-actus.js?v=__VERSION__';
@@ -139,9 +139,9 @@ function afficherRecap() {
       ${equipes.map((t) => {
         const n = actifs.filter((p) => dansEquipe(p, t.id)).length;
         const cap = profils.find((p) => p.id === t.captain_id);
-        const vice = profils.find((p) => p.id === t.vice_captain_id);
+        const vices = vicesDe(t).map((v) => profils.find((p) => p.id === v)).filter(Boolean);
         return `<div class="recap-equipe"><strong>${esc(t.name)}</strong><span><b>${n}</b> joueur${n > 1 ? 's' : ''}</span>
-          <small>${cap ? `Cap. ${esc(nomComplet(cap))}` : 'Pas de capitaine'}${vice ? ` · Vice ${esc(nomComplet(vice))}` : ''}</small></div>`;
+          <small>${cap ? `Cap. ${esc(nomComplet(cap))}` : 'Pas de capitaine'}${vices.length ? ` · Vice ${vices.map((v) => esc(nomComplet(v))).join(', ')}` : ''}</small></div>`;
       }).join('')}
     </div>
     ${nb((p) => p.status === 'refused') ? `<p class="match__format recap-note">${nb((p) => p.status === 'refused')} inscription(s) refusée(s) dans la liste.</p>` : ''}`;
@@ -169,7 +169,7 @@ function afficherMembres() {
     const lignesEquipes = equipes.map((t) => {
       const m = rattachements.find((x) => x.team_id === t.id);
       const capitaine = t.captain_id === p.id;
-      const vice = t.vice_captain_id === p.id;
+      const vice = vicesDe(t).includes(p.id);
       let actions = '';
       if (!m) {
         actions = `<button type="button" class="bouton bouton--petit" data-action="ajouter-equipe" data-id="${p.id}" data-team="${t.id}">Ajouter</button>`;
@@ -314,7 +314,15 @@ function afficherEquipes() {
           </select>
           <small>Un capitaine ne gère qu'une seule équipe. Il en devient automatiquement membre.</small>
         </label>
-        ${'vice_captain_id' in t ? `<label class="champ">Vice-capitaine
+        ${'vice_captain_ids' in t ? `<div class="champ">Vice-capitaines
+          ${vicesDe(t).length ? `<ul class="cap-vices">${vicesDe(t).map((v) => { const pv = profils.find((x) => x.id === v); return `
+            <li><span>${esc(pv ? nomComplet(pv) : 'Membre')}</span><button type="button" class="cap-vices__retirer" data-action="vice-retirer" data-team="${t.id}" data-id="${v}" aria-label="Retirer des vice-capitaines">×</button></li>`; }).join('')}</ul>` : ''}
+          <select data-action="vice-ajouter" data-team="${t.id}">
+            <option value="">+ Ajouter un vice-capitaine…</option>
+            ${actifs.filter((p) => p.id !== t.captain_id && !vicesDe(t).includes(p.id)).map((p) => `<option value="${p.id}">${esc(nomComplet(p))}</option>`).join('')}
+          </select>
+          <small>Mêmes accès que le capitaine. Le capitaine peut aussi les choisir dans son espace.</small>
+        </div>` : 'vice_captain_id' in t ? `<label class="champ">Vice-capitaine
           <select data-action="vice" data-team="${t.id}">
             <option value="">— Aucun vice-capitaine —</option>
             ${actifs.filter((p) => p.id !== t.captain_id).map((p) => `<option value="${p.id}" ${t.vice_captain_id === p.id ? 'selected' : ''}>${esc(nomComplet(p))}</option>`).join('')}
@@ -460,6 +468,14 @@ async function executer(action, el) {
     }
     case 'vice':
       res = await supabase.rpc('definir_vice_capitaine', { p_team: team, p_profile: el.value || null });
+      break;
+    case 'vice-ajouter':
+      if (!el.value) return;
+      res = await supabase.rpc('modifier_vice_capitaine', { p_team: team, p_profile: el.value, p_ajouter: true });
+      break;
+    case 'vice-retirer':
+      if (!confirm(`Retirer ${p ? nomComplet(p) : 'ce membre'} des vice-capitaines ?`)) return;
+      res = await supabase.rpc('modifier_vice_capitaine', { p_team: team, p_profile: id, p_ajouter: false });
       break;
     case 'supprimer':
       if (!confirm(`Supprimer définitivement le compte de ${nomComplet(p)} ?\n\nSon profil, sa photo et ses parties jouées seul ou contre des invités seront effacés. Dans les parties contre d'autres membres et dans les tournois, il apparaîtra comme « Ancien joueur ». Cette action est irréversible.`)) return;

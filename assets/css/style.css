@@ -2838,3 +2838,12 @@ select.t-niveau { min-height: 34px; padding: 0 8px; border-radius: 8px; backgrou
 .cap-ajout .cap-ligne { animation: none; }
 .cap-ajout__aide { margin: 10px 0 0; }
 .cap-ajout__aide a { color: var(--orange); }
+
+/* ---------- Plusieurs vice-capitaines (script 082) ---------- */
+.cap-vice__titre { margin: 0 0 6px; font-weight: 600; }
+.cap-vice__titre small { color: var(--gris); font-weight: 500; }
+.cap-vices { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cap-vices li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: 999px; border: 1px solid var(--orange); background: rgba(245, 122, 0, .1); font-weight: 600; font-size: 14px; }
+.cap-vices__retirer { width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--gris-clair); font-size: 18px; line-height: 1; cursor: pointer; }
+.cap-vices__retirer:hover, .cap-vices__retirer:focus-visible { background: rgba(255, 255, 255, .1); color: var(--blanc); }
+.cap-vice__ajout { margin-top: 0; }

@@ -93,7 +93,7 @@ adversaire en blanc ; équipe qui reçoit à gauche. Tout est dans `assets/css/s
 | **Visiteur** | sans compte (choix « Continuer en tant que visiteur », mémorisé 7 jours) | accueil, actus, matchs publics en direct, calendrier des équipes, tournois publics, contact |
 | **Inscrit en attente** | crée son compte | se connecter, voir l'état de son compte ; rien de réservé aux membres |
 | **Membre** | validé par un admin (`profiles.status = 'active'`) | jouer, stats, classement, records, profils, fil du club, tournois, demander à rejoindre une équipe, sa ligue |
-| **Capitaine / vice-capitaine** | désigné par l'admin (le capitaine peut choisir son vice) | gérer son équipe (demandes, **ajout d'un membre du club à l'effectif** (081), retrait d'un joueur), saisir le calendrier et les scores, **feuilles de match**, espace capitaine |
+| **Capitaine / vice-capitaines** | désigné par l'admin (le capitaine choisit ses vice-capitaines, autant qu'il veut, script 082) | gérer son équipe (demandes, **ajout d'un membre du club à l'effectif** (081), retrait d'un joueur), saisir le calendrier et les scores, **feuilles de match**, espace capitaine |
 | **Organisateur de tournoi** | crée le tournoi (tout membre) | inscriptions, lancement, formats, corrections, clôture, tableau B |
 | **Admin** | `profiles.role = 'admin'` (script 002 pour le premier) | tout : membres, rôles, équipes, actus, demandes, matchs, tournois, sauvegarde, exports, **ligue interne**, **niveaux des joueurs** |
 
@@ -452,6 +452,7 @@ par numéro avec simple / double / triple. Le jeu 2 « cricket » du **Pentadart
 | 079 | Doublettes : choix du premier lanceur de chaque équipe (`choisir_premier_lanceur`) | ✅ |
 | 080 | Sécurité : codes de feuille et de tournoi tirés au hasard sûr (`code_aleatoire`) | ✅ |
 | 081 | Espace capitaine : ajouter un membre du club à son effectif (`capitaine_ajouter_joueur`) | ⏳ |
+| 082 | Plusieurs vice-capitaines par équipe (`vice_captain_ids`, `modifier_vice_capitaine`) | ⏳ |
 
 Le dossier `supabase/emails/` contient les modèles d'emails (confirmation, nouveau mot de passe) à coller dans
 Supabase › Authentication › Email Templates le jour où les emails seront activés.
@@ -502,7 +503,7 @@ d'Actions pour `outils/generer-partage.mjs`, `PG*` pour la base de test locale, 
 | `node outils/test-compter.mjs` | Compter une manche | 25 réussis |
 | `node outils/test-pentadarts.mjs` | Pentadarts, Capital, Cricket | 67 réussis |
 | `node outils/test-echauffement.mjs` | Échauffement | 20 réussis |
-| `bash outils/test-base/tout-tester.sh` | **Toute la base** : droits, tournois, ligue, feuille, niveaux… (44 groupes, base neuve à chaque groupe) | **874 réussis, 0 échec** |
+| `bash outils/test-base/tout-tester.sh` | **Toute la base** : droits, tournois, ligue, feuille, niveaux… (45 groupes, base neuve à chaque groupe) | **894 réussis, 0 échec** |
 
 La base de test est un Postgres 16 local qui imite Supabase (`stub.sql`) : voir `outils/test-base/LISEZMOI.md`.
 Utilisateurs de test : Tony (admin), Will, Franck, Gérald (membres), Paul (en attente).
@@ -638,6 +639,7 @@ aller-retour pour la ligue.
 | 31/10/2026 | Relecture complète, tests remis à jour (`tout-tester.sh`), documentation et cahier des charges v2 |
 | 04/11/2026 | Feuille CPARD : vrai PDF d'une page (téléchargement réparé), signature plein écran et à distance, lien spectateurs en direct |
 | 08/11/2026 | Ligue : match à distance avec caméra (script 071, en pause) ; accueil : tournoi privé cliquable pour ses participants ; espace capitaine : bilan CPARD des joueurs (072) |
+| 03/12/2026 | Plusieurs vice-capitaines par équipe (082) |
 | 03/12/2026 | Espace capitaine › stats CPARD : journées, simples et doubles gagnés / joués, % |
 | 01/12/2026 | Scorer : la question « Nombre de tentatives aux doubles » (0 à 3) revient à 50 ou moins |
 | 01/12/2026 | Espace capitaine : « Ajouter un joueur » à l'effectif (membres validés, recherche, équipe déjà occupée signalée sans bloquer) (081) |

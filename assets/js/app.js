@@ -89,7 +89,9 @@ export function nomCompletHtml(p) {
 }
 
 // Capitaine ou vice-capitaine (script 036 : mêmes accès) de cette équipe
-export const estCapitaineDe = (t, uid) => !!uid && !!t && (t.captain_id === uid || t.vice_captain_id === uid);
+// Script 082 : plusieurs vice-capitaines (vice_captain_ids) ; avant, un seul (vice_captain_id)
+export const vicesDe = (t) => (Array.isArray(t?.vice_captain_ids) ? t.vice_captain_ids : (t?.vice_captain_id ? [t.vice_captain_id] : []));
+export const estCapitaineDe = (t, uid) => !!uid && !!t && (t.captain_id === uid || vicesDe(t).includes(uid));
 
 // ---------- Comptes sans email (script 035) ----------
 // Supabase exige un email : ces comptes ont une adresse interne qui ne reçoit rien

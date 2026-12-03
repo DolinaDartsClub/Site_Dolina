@@ -4,7 +4,7 @@
 //  profil modifiable, photo de profil
 // =====================================================================
 
-import { supabase, esc, profilConnecte, message, erreurFr, nomCompletHtml, nomAffiche, avatar, dateFr, DOSSIER_PHOTOS, oublierLienPhoto, identifiantDe, estCapitaineDe, rencontresEnRetard } from './app.js?v=__VERSION__';
+import { supabase, esc, profilConnecte, message, erreurFr, nomCompletHtml, nomAffiche, avatar, dateFr, DOSSIER_PHOTOS, oublierLienPhoto, identifiantDe, estCapitaineDe, vicesDe, rencontresEnRetard } from './app.js?v=__VERSION__';
 import { blocRappelsLigue } from './rappels-ligue.js?v=__VERSION__';
 import { debutSaison, nomSaison, resumeSaison } from './profil-commun.js?v=__VERSION__';
 import { recadrerPhoto } from './recadrage.js?v=__VERSION__';
@@ -136,7 +136,7 @@ async function afficher() {
   const lignesEquipes = mesEquipes.map((t) => {
     const m = rattachements.find((x) => x.team_id === t.id);
     const capitaine = t.captain_id === profil.id;
-    const vice = t.vice_captain_id === profil.id;
+    const vice = vicesDe(t).includes(profil.id);
     let action = '';
     if (m.status === 'pending') action = `<button type="button" class="bouton bouton--mini bouton--danger" data-action="annuler" data-team="${t.id}">Annuler la demande</button>`;
     else if (m.status === 'refused') action = `<button type="button" class="bouton bouton--petit" data-action="redemander" data-team="${t.id}">Refaire une demande</button>`;
