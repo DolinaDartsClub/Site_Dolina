@@ -137,10 +137,8 @@ async function blocCpard(zone, t) {
   };
   const dessiner = () => {
     const j = [...liste].sort(ordre[triCpard] || ordre.gagnes);
-    const ligne = (lib, g, p, mg, mp) => {
-      const n = g + p;
-      return `<span><b>${lib}</b> ${n ? `${n} joué${n > 1 ? 's' : ''}, <em>${g} gagné${g > 1 ? 's' : ''}</em> · ${Math.round((g / n) * 100)} %` : 'aucun'}${mg !== undefined && n ? ` <i>· manches ${mg}–${mp}</i>` : ''}</span>`;
-    };
+    // « gagnés / joués » : le nombre gagné en orange, le total en gris
+    const gj = (g, p) => `<span class="cs-cp-gj"><b>${g}</b><i>/</i>${g + p}</span>`;
     zone.innerHTML = `
       <div class="cs-cp-tete">
         <p class="match__format" style="margin:0"><strong>${data.feuilles}</strong> journée${data.feuilles > 1 ? 's' : ''} jouée${data.feuilles > 1 ? 's' : ''} (feuilles validées)</p>
@@ -151,33 +149,19 @@ async function blocCpard(zone, t) {
         </label>
       </div>
       <table class="cs-cp">
-        <thead><tr><th>Joueur</th><th>Nombre de<br>journées</th><th>Matchs<br>joués</th><th>Matchs<br>gagnés</th><th>%</th></tr></thead>
-        <tbody>${j.map((x, i) => `
-          <tr class="cs-cp-ligne" data-detail="${i}" tabindex="0" aria-expanded="false">
-            <th scope="row"><span class="cs-cp-nom">${esc(x.nom)}</span>${x.profile_id ? '' : '<small>invité</small>'}</th>
+        <thead><tr><th>Joueur</th><th>Journées</th><th>Simples<br><small>gagnés / joués</small></th><th>Doubles<br><small>gagnés / joués</small></th><th>%</th></tr></thead>
+        <tbody>${j.map((x) => `
+          <tr>
+            <th scope="row">${x.profile_id ? `<a href="profil.html?id=${encodeURIComponent(x.profile_id)}">${esc(x.nom)}</a>` : `${esc(x.nom)}<small>invité</small>`}</th>
             <td>${x.rencontres}</td>
-            <td>${x.joues}</td>
-            <td class="cs-cp-g">${x.g}</td>
+            <td>${gj(x.simples_g, x.simples_p)}</td>
+            <td>${gj(x.doubles_g, x.doubles_p)}</td>
             <td class="cs-cp-pct"><span class="cs-cp-barre"><span style="width:${x.pct}%"></span></span><strong>${x.pct} %</strong></td>
-          </tr>
-          <tr class="cs-cp-detail" id="cs-cp-d${i}" hidden><td colspan="5">
-            ${ligne('Simples', x.simples_g, x.simples_p, x.manches_simples_g, x.manches_simples_p)}
-            ${ligne('Doubles', x.doubles_g, x.doubles_p, x.manches_doubles_g, x.manches_doubles_p)}
-            <span><b>Manches</b> ${x.manches_g} gagnées, ${x.manches_p} perdues${x.profile_id ? ` · <a href="profil.html?id=${encodeURIComponent(x.profile_id)}">voir son profil</a>` : ''}</span>
-          </td></tr>`).join('')}
+          </tr>`).join('')}
         </tbody>
       </table>
-      <p class="match__format cs-note">Touchez un joueur pour le détail simples / doubles / manches. Journées = feuilles de match où il a été aligné (remplacements compris) ; un double compte pour les deux joueurs de la paire.</p>`;
+      <p class="match__format cs-note">Journées = feuilles de match où le joueur a été aligné (remplacements compris). % = matchs gagnés sur matchs joués, simples et doubles ensemble ; un double compte pour les deux joueurs de la paire.</p>`;
     zone.querySelector('[data-tri-cpard]').addEventListener('change', (e) => { triCpard = e.target.value; dessiner(); });
-    zone.querySelectorAll('[data-detail]').forEach((tr) => {
-      const basculer = () => {
-        const d = zone.querySelector(`#cs-cp-d${tr.dataset.detail}`);
-        d.hidden = !d.hidden;
-        tr.setAttribute('aria-expanded', String(!d.hidden));
-      };
-      tr.addEventListener('click', (e) => { if (!e.target.closest('a')) basculer(); });
-      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculer(); } });
-    });
   };
   dessiner();
 }

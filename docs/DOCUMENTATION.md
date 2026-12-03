@@ -289,7 +289,7 @@ Continuer en tant que visiteur » (pas sur connexion, inscription, live, article
     `abandonner_partie_feuille_code` ; partie au nom du capitaine qui a créé la feuille, stats aux joueurs du club). Corriger un match saisi reste réservé au capitaine qui gère.
 12. **Bilan des joueurs** (072) : dans l'espace capitaine › Statistiques, tableau « Championnat CPARD » cumulant
     les feuilles **validées** : matchs gagnés–perdus (simples, doubles), manches gagnées–perdues, rencontres
-    jouées, selon la période choisie. Affichage : par joueur **journées**, **matchs joués**, **matchs gagnés** et **%** (barre), tri au choix ; un toucher sur le joueur déplie le détail simples / doubles / manches (script 075). Joueurs réellement alignés (remplacements compris), invités par leur nom.
+    jouées, selon la période choisie. Affichage (03/12/2026) : par joueur **journées**, **simples gagnés / joués**, **doubles gagnés / joués** et **%** de matchs gagnés (barre), tri au choix ; le nom ouvre le profil. Joueurs réellement alignés (remplacements compris), invités par leur nom.
 
 ### 6.6 Tournois
 
@@ -638,6 +638,7 @@ aller-retour pour la ligue.
 | 31/10/2026 | Relecture complète, tests remis à jour (`tout-tester.sh`), documentation et cahier des charges v2 |
 | 04/11/2026 | Feuille CPARD : vrai PDF d'une page (téléchargement réparé), signature plein écran et à distance, lien spectateurs en direct |
 | 08/11/2026 | Ligue : match à distance avec caméra (script 071, en pause) ; accueil : tournoi privé cliquable pour ses participants ; espace capitaine : bilan CPARD des joueurs (072) |
+| 03/12/2026 | Espace capitaine › stats CPARD : journées, simples et doubles gagnés / joués, % |
 | 01/12/2026 | Scorer : la question « Nombre de tentatives aux doubles » (0 à 3) revient à 50 ou moins |
 | 01/12/2026 | Espace capitaine : « Ajouter un joueur » à l'effectif (membres validés, recherche, équipe déjà occupée signalée sans bloquer) (081) |
 | 30/11/2026 | Page « Le club » avec questions fréquentes (référencement) ; audit de sécurité ; `.htaccess` (HTTPS, en-têtes, CSP), bibliothèques en local, actions épinglées, codes sûrs (080) ; référencement (titres, descriptions, canonical, noindex, sitemap, robots, fiche SportsClub) |

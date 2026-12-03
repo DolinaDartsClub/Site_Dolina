@@ -2795,22 +2795,17 @@ select.t-niveau { min-height: 34px; padding: 0 8px; border-radius: 8px; backgrou
 .cs-cp thead th { font-size: 11px; line-height: 1.15; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); font-weight: 700; vertical-align: bottom; }
 .cs-cp tbody th { text-align: left; font-weight: 600; }
 .cs-cp tbody th small { display: block; font-size: 11px; color: var(--gris); font-weight: 500; }
-.cs-cp-ligne { cursor: pointer; }
-.cs-cp-ligne:hover, .cs-cp-ligne[aria-expanded="true"] { background: rgba(245, 122, 0, .06); }
-.cs-cp-nom::after { content: ' ›'; color: var(--gris); }
-.cs-cp-ligne[aria-expanded="true"] .cs-cp-nom::after { content: ' ⌄'; }
+.cs-cp thead th small { display: block; font-size: 9px; letter-spacing: 0; text-transform: none; font-weight: 500; margin-top: 2px; }
+.cs-cp tbody th a { color: var(--blanc); text-decoration: none; }
+.cs-cp tbody th a::after { content: ' ›'; color: var(--gris); }
 .cs-cp td { font-family: var(--police-titre); font-size: 20px; font-weight: 700; }
-.cs-cp td.cs-cp-g { color: var(--orange); }
-.cs-cp-pct { width: 30%; }
+.cs-cp-gj { white-space: nowrap; color: var(--gris-clair); }
+.cs-cp-gj b { color: var(--orange); }
+.cs-cp-gj i { font-style: normal; color: var(--gris); margin: 0 2px; font-weight: 500; }
+.cs-cp-pct { width: 24%; }
 .cs-cp-pct strong { display: block; font-size: 16px; color: var(--orange); }
-.cs-cp-barre { display: block; height: 6px; border-radius: 3px; background: var(--bord); overflow: hidden; margin: 0 auto 4px; max-width: 90px; }
+.cs-cp-barre { display: block; height: 6px; border-radius: 3px; background: var(--bord); overflow: hidden; margin: 0 auto 4px; max-width: 80px; }
 .cs-cp-barre span { display: block; height: 100%; background: var(--orange); border-radius: 3px; }
-.cs-cp-detail td { text-align: left; font-family: inherit; font-size: 13px; font-weight: 400; color: var(--gris); padding: 4px 8px 12px; background: rgba(245, 122, 0, .04); }
-.cs-cp-detail span { display: block; padding: 2px 0; }
-.cs-cp-detail b { color: var(--blanc); }
-.cs-cp-detail em { font-style: normal; color: var(--orange); font-weight: 700; }
-.cs-cp-detail i { font-style: normal; }
-.cs-cp-detail a { color: var(--orange); }
 
 /* Accueil : liens Instagram et Facebook dans l'en-tête */
 .entete__reseaux { display: flex; gap: 6px; margin-left: auto; }
